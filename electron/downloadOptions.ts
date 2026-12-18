@@ -13,10 +13,20 @@ interface BuildYtDlpArgsOptions {
 const audioFormats = new Set(['mp3', 'm4a', 'wav']);
 const videoFormats = new Set(['mp4', 'webm', 'mkv']);
 
+export const JS_RUNTIME_ARGS = [
+  '--js-runtimes',
+  'node',
+  '--js-runtimes',
+  'bun',
+  '--js-runtimes',
+  'quickjs',
+] as const;
+
 export function buildYtDlpArgs(options: BuildYtDlpArgsOptions): string[] {
   const normalizedFormat = normalizeFormat(options.format);
   const args = [
     options.url,
+    ...JS_RUNTIME_ARGS,
     '--format',
     getFormatString(options.quality, normalizedFormat),
     '--output',
@@ -77,7 +87,7 @@ function normalizeFormat(format: string): string {
 
 function getFormatString(quality: string, format: string): string {
   if (audioFormats.has(format)) {
-    return quality === 'worst' ? 'worstaudio*/worstaudio/worst' : 'bestaudio*/bestaudio/best';
+    return quality === 'worst' ? 'worstaudio/worstaudio*/worst' : 'bestaudio/bestaudio*/best';
   }
 
   if (quality === 'worst') {

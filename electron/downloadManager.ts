@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type { BrowserWindow } from 'electron';
 import { app } from 'electron';
-import { buildYtDlpArgs } from './downloadOptions';
+import { buildYtDlpArgs, JS_RUNTIME_ARGS } from './downloadOptions';
 
 interface DownloadOptions {
   title?: string;
@@ -574,6 +574,7 @@ class DownloadManager {
         // Para playlists, usar --flat-playlist para obter informações básicas rapidamente
         args = [
           url,
+          ...JS_RUNTIME_ARGS,
           '--flat-playlist',
           '--dump-json',
           '--no-warnings',
@@ -583,7 +584,7 @@ class DownloadManager {
         ];
       } else {
         // Para vídeos individuais, usar método normal
-        args = [url, '--dump-json', '--no-warnings', '--skip-download'];
+        args = [url, ...JS_RUNTIME_ARGS, '--dump-json', '--no-warnings', '--skip-download'];
       }
 
       if (options.cookiesBrowser && options.cookiesBrowser !== 'none') {

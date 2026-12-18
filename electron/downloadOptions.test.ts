@@ -16,8 +16,10 @@ describe('buildYtDlpArgs', () => {
     assert.equal(args[0], 'https://youtu.be/example');
     assert.deepEqual(args.slice(args.indexOf('--format'), args.indexOf('--format') + 2), [
       '--format',
-      'bestaudio*/bestaudio/best',
+      'bestaudio/bestaudio*/best',
     ]);
+    assert.ok(args.includes('--js-runtimes'));
+    assert.ok(args.includes('node'));
     assert.ok(args.includes('--extract-audio'));
     assert.deepEqual(
       args.slice(args.indexOf('--audio-format'), args.indexOf('--audio-format') + 2),
@@ -94,5 +96,19 @@ describe('buildYtDlpArgs', () => {
       'C:\\Users\\Micael\\Downloads\\cookies.txt',
     ]);
     assert.ok(!args.includes('--cookies-from-browser'));
+  });
+
+  it('prefers audio-only formats for worst audio quality as well', () => {
+    const args = buildYtDlpArgs({
+      url: 'https://youtu.be/example',
+      outputPath: 'C:\\Downloads',
+      quality: 'worst',
+      format: 'mp3',
+    });
+
+    assert.deepEqual(args.slice(args.indexOf('--format'), args.indexOf('--format') + 2), [
+      '--format',
+      'worstaudio/worstaudio*/worst',
+    ]);
   });
 });
