@@ -49,9 +49,10 @@ function downloadFile(url, filename) {
       response.pipe(file);
 
       file.on('finish', () => {
-        file.close();
-        console.log(`\n${filename} baixado com sucesso.`);
-        resolve();
+        file.close(() => {
+          console.log(`\n${filename} baixado com sucesso.`);
+          resolve();
+        });
       });
 
       file.on('error', (err) => {
@@ -75,7 +76,7 @@ function extractFfmpeg(zipPath) {
     [
       '-NoProfile',
       '-Command',
-      `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${extractDir.replace(/'/g, "''")}' -Force`,
+      `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('${zipPath.replace(/'/g, "''")}', '${extractDir.replace(/'/g, "''")}')`,
     ],
     { stdio: 'inherit' },
   );
